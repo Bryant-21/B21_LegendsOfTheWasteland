@@ -1,0 +1,12 @@
+form_id: "000805"
+form_version: 131
+eid: B21_LotW_VertibirdRamp
+fields:
+- ObjectBounds:
+    ObjectBoundsX1: -128
+    ObjectBoundsY1: -128
+    ObjectBoundsZ1: 0
+    ObjectBoundsX2: 128
+    ObjectBoundsY2: 128
+    ObjectBoundsZ2: 33
+- ModelFileName: Architecture\Buildings\Hightech\Roof\HitExtRoofFloorARamp01.nif

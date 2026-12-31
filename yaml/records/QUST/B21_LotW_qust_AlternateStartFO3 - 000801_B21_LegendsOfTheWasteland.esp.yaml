@@ -1,0 +1,22 @@
+form_id: "000801"
+form_version: 131
+eid: B21_LotW_qust_AlternateStartFO3
+fields:
+- VirtualMachineAdapter:
+    kind: vmad
+    size: 0
+    Version: 6
+    Object Format: 2
+    Scripts:
+    - ScriptName: B21_LotW_AlternateStartFO3
+      Properties: []
+    semantic_type: QUST
+- Name: Legends of the Wasteland Vault 101 Start
+- General:
+    Flags:
+    - StartGameEnabled
+    - StartsEnabled
+    - RunOnce
+    Priority: 20
+- Marker: true
+- NextAliasID: 0

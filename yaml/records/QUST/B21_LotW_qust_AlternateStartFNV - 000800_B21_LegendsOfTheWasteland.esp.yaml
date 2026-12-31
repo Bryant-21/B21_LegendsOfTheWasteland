@@ -1,0 +1,22 @@
+form_id: "000800"
+form_version: 131
+eid: B21_LotW_qust_AlternateStartFNV
+fields:
+- VirtualMachineAdapter:
+    kind: vmad
+    size: 0
+    Version: 6
+    Object Format: 2
+    Scripts:
+    - ScriptName: B21_LotW_AlternateStartFNV
+      Properties: []
+    semantic_type: QUST
+- Name: Legends of the Wasteland Goodsprings Start
+- General:
+    Flags:
+    - StartGameEnabled
+    - StartsEnabled
+    - RunOnce
+    Priority: 20
+- Marker: true
+- NextAliasID: 0

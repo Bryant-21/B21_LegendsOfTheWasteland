@@ -1,0 +1,54 @@
+form_id: 0010D8:FO3.esm
+flags: "00040000"
+form_version: 131
+fields:
+- Flags:
+  - HasWater
+- Grid:
+    X: -4
+    Y: -5
+    LandFlags: []
+    UnknownByte4: 205
+    UnknownByte5: 205
+    UnknownByte6: 205
+- LightingTemplate: null
+- WaterHeight: 3.4028234663852886e+38
+- Regions:
+  - reference:
+      plugin: FO3.esm
+      object_id: 03899C
+  - reference:
+      plugin: FO3.esm
+      object_id: "070823"
+  - reference:
+      plugin: FO3.esm
+      object_id: "019883"
+  - reference:
+      plugin: FO3.esm
+      object_id: 01F959
+  - reference:
+      plugin: FO3.esm
+      object_id: "071404"
+  - reference:
+      plugin: FO3.esm
+      object_id: 09FA59
+  - reference:
+      plugin: FO3.esm
+      object_id: 073EB4
+Temporary:
+- form_id: 05A993:FO3.esm
+  form_version: 131
+  fields:
+  - Base:
+      reference:
+        plugin: FO3.esm
+        object_id: 07DF7A
+  - Scale: 1.100000023841858
+  - DATA:
+      PositionRotationPositionX: -14955.5234375
+      PositionRotationPositionY: -17541.626953125
+      PositionRotationPositionZ: 14285.2041015625
+      PositionRotationRotationX: -0.03896951675415039
+      PositionRotationRotationY: 0.06659509986639023
+      PositionRotationRotationZ: 0.13173022866249084
+  signature: REFR

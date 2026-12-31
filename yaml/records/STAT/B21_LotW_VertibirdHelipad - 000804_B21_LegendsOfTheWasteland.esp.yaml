@@ -1,0 +1,12 @@
+form_id: "000804"
+form_version: 131
+eid: B21_LotW_VertibirdHelipad
+fields:
+- ObjectBounds:
+    ObjectBoundsX1: -502
+    ObjectBoundsY1: -740
+    ObjectBoundsZ1: -128
+    ObjectBoundsX2: 1045
+    ObjectBoundsY2: 807
+    ObjectBoundsZ2: 166
+- ModelFileName: B21\VertibirdTravel\Helipad.nif

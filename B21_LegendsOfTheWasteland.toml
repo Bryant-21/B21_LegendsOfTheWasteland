@@ -1,0 +1,22 @@
+# B21_LegendsOfTheWasteland: runtime support for BACUP Fallout New Vegas / Fallout 3 conversions.
+# Each feature only activates when an installed converted mod ships its catalog
+# (F4SE/Plugins/B21_LegendsOfTheWasteland/...). Set a value to false to switch that feature off.
+# The GameMode clock and the B21_ConversionClock / B21_ConversionCreature Papyrus natives are always on.
+[Features]
+bCreatureWeapons = true
+bPropertySequences = true
+bFnvRadiation = true
+bFnvImageSpace = true
+bLegacyStats = true
+bLegacyWeaponAmmo = true
+# FNV/FO3 skills, perks and traits for a character on the legends.fnv / legends.fo3 start (B21_LotW_Skills natives,
+# level-up points, skill books, weapon skill damage). Fusion HUD draws the menus. Own perk chart, beside Fallout 4 or
+# Fallout 4 only: FusionFramework.toml [PerkSystem] legends (Fusion settings page "Perks", under Advanced).
+bSkills = true
+# GECK ShowRecipeMenu (workbench, campfire, reloading bench): FO4's crafting menu over the converted FNV recipes,
+# opened without sitting at furniture, and the extra outputs of multi-output recipes (ammo breakdown).
+bRecipeMenu = true
+# FNV Caravan, blackjack, roulette and slots (B21_LotW_Minigames natives, the converted casinos and Caravan decks).
+# Fusion HUD draws the tables.
+bMinigames = true
+

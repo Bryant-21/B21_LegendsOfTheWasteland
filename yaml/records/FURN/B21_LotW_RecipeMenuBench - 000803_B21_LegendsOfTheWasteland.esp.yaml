@@ -1,0 +1,14 @@
+form_id: "000803"
+form_version: 131
+eid: B21_LotW_RecipeMenuBench
+fields:
+- ObjectBounds:
+    ObjectBoundsX1: 0
+    ObjectBoundsY1: 0
+    ObjectBoundsZ1: 0
+    ObjectBoundsX2: 0
+    ObjectBoundsY2: 0
+    ObjectBoundsZ2: 0
+- Name: Crafting
+- WorkbenchData:
+    BenchType: Alchemy
