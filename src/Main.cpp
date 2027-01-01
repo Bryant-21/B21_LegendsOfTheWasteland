@@ -24,6 +24,7 @@
 #include "ScriptNatives.h"
 #include "SettingsPage.h"
 #include "Skills.h"
+#include "SpeechChallenges.h"
 #include "SurvivalFood.h"
 #include "UiText.h"
 
@@ -63,6 +64,7 @@ namespace
         // The game-mode clock backs the Papyrus natives, so it is not optional.
         if (!b21lotw::quest_objectives::Install()) REX::ERROR("quest objectives unavailable; quests that begin with an objective do not show");
         if (!b21lotw::clock::Install()) REX::ERROR("GameMode clock unavailable; converted GameMode scripts will not tick");
+        if (!b21lotw::speech::Install()) REX::ERROR("dialogue events unavailable; FO3 speech challenges are not rolled");
         if (Enabled("bLegacyStats") && !b21lotw::fnv_stats::LoadCatalogs()) REX::ERROR("legacy actor stats unavailable");
         if (Enabled("bFnvRadiation") && !b21lotw::fnv_radiation::Install()) REX::ERROR("FNV radiation unavailable");
         if (Enabled("bFnvImageSpace") && !b21lotw::fnv_imagespace::Install()) REX::ERROR("FNV image-space luminance unavailable");
@@ -196,7 +198,7 @@ F4SE_PLUGIN_LOAD(const F4SE::LoadInterface* a_f4se)
     const auto* papyrus = F4SE::GetPapyrusInterface();
     if (!papyrus || !papyrus->Register(b21lotw::clock::Register) || !papyrus->Register(b21lotw::creature::Register) ||
         !papyrus->Register(b21lotw::skills::Register) || !papyrus->Register(b21lotw::script::Register) ||
-        !papyrus->Register(b21lotw::minigames::Register)) {
+        !papyrus->Register(b21lotw::minigames::Register) || !papyrus->Register(b21lotw::speech::Register)) {
         REX::CRITICAL("Papyrus registration failed; B21_ConversionClock / B21_ConversionCreature / B21_LotW_Skills / B21_LotW_Script / B21_LotW_Minigames natives unavailable");
         return false;
     }
