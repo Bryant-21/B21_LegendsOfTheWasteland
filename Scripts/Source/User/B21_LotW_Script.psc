@@ -66,6 +66,8 @@ EndFunction
 ; converted recipes (COBJ) whose workbench keyword is akCategory. False when it cannot open.
 Bool Function ShowRecipeMenu(Keyword akCategory) Global Native
 
+Function ShowChances(GlobalVariable[] akChances) Global Native
+
 ; GECK PipboyRadio On | Off | Tune StationRef.
 Function PipboyRadio(String asAction, ObjectReference akStation) Global
 	If asAction == "Tune" && akStation

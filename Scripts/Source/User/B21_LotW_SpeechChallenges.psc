@@ -18,7 +18,7 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
 	Update()
 EndEvent
 
-; The prompts read the globals, so they are refreshed whenever a conversation opens.
+; The prompts show the globals, so they are refreshed whenever a conversation opens.
 Event OnMenuOpenCloseEvent(string asMenuName, bool abOpening)
 	If abOpening
 		Update()
@@ -31,6 +31,7 @@ Function Update()
 		Chances[i].SetValue(Chance(i + 1))
 		i += 1
 	EndWhile
+	B21_LotW_Script.ShowChances(Chances)
 EndFunction
 
 ; FO3: a Speech skill equal to the difficulty is 50%, each point above or below moves it 2 (fSpeechChallengeMultiplier),
@@ -73,10 +74,8 @@ Float Function SpeechSkill()
 EndFunction
 
 Function Attempt(Int aiDifficulty)
-	Int chance = Chance(aiDifficulty)
-	Bool passed = Utility.RandomInt(0, 99) < chance
-	Success.SetValue(passed as Float)
-	If passed
+	Int chance = Chances[aiDifficulty - 1].GetValue() as Int
+	If Success.GetValue() == 1
 		If PassSound
 			PassSound.Play(Game.GetPlayer())
 		EndIf
