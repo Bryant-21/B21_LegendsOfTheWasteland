@@ -66,9 +66,11 @@ namespace b21lotw::skills
         return kSkillBase + governing * kPrimaryBonusMult + std::ceil(luck * kLuckBonusMult) + (tagged ? kTagBonus : 0.0F);
     }
 
-    inline float BaseSkill(float governing, float luck, bool tagged, float allocated)
+    // The base value to write for a skill before its permanent modifiers (bonus; perks, traits, books, bobbleheads):
+    // both together stop at the cap. What the cap hides comes back when the bonus goes.
+    inline float CappedBase(float learned, float bonus)
     {
-        return std::min(kMaxSkill, InitialSkill(governing, luck, tagged) + allocated);
+        return std::min(learned, std::max(0.0F, kMaxSkill - bonus));
     }
 
     // FNV / FO3 levels gained at `xp`, with the fraction: n in xp = kXpBase n + kXpBump n (n - 1) / 2.
@@ -114,7 +116,7 @@ namespace b21lotw::skills
         std::int32_t total = 0;
         for (std::size_t slot = 0; slot < kSkillCount; ++slot) {
             if (points[slot] < 0 || (points[slot] > 0 && !Used(ruleset, slot))) return false;
-            if (base[slot] + static_cast<float>(points[slot]) > kMaxSkill) return false;
+            if (points[slot] > 0 && base[slot] + static_cast<float>(points[slot]) > kMaxSkill) return false;
             total += points[slot];
         }
         return total <= unspent;
