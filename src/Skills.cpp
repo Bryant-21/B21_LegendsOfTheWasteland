@@ -76,6 +76,7 @@ namespace b21lotw::skills
         std::vector<Perk> perks;
         std::unordered_map<const RE::TESForm*, std::uint8_t> weaponSkills;
         std::array<float, 7> lastSpecial{};
+        std::array<float, kSkillCount> lastBonus{};
         bool enabled{};
         // Skills from Fallout 4 stats: each skill slot's FO4 chains, every rank in nextPerk order.
         std::array<std::vector<std::vector<RE::BGSPerk*>>, kSkillCount> fo4Chains;
@@ -102,6 +103,12 @@ namespace b21lotw::skills
         float Permanent(RE::Actor& actor, const RE::ActorValueInfo* value)
         {
             return value ? actor.GetPermanentActorValue(*value) : 0.0F;
+        }
+
+        // What perks, traits and books add to a skill for good.
+        float PermanentBonus(const RE::Actor& actor, const RE::ActorValueInfo& value)
+        {
+            return actor.GetModifier(RE::ACTOR_VALUE_MODIFIER::kPermanent, value);
         }
 
         std::optional<std::size_t> SlotOf(const RE::ActorValueInfo* value)
@@ -142,12 +149,11 @@ namespace b21lotw::skills
                 auto* value = values[slot];
                 if (!value) continue;
                 const float governing = lastSpecial[kGoverning[slot]];
-                const float learned = BaseSkill(governing, lastSpecial[kLuck], Tagged(slot), state.allocated[slot]);
+                const float learned = InitialSkill(governing, lastSpecial[kLuck], Tagged(slot)) + state.allocated[slot];
                 const float derived = Running() ? 0.0F : Fo4ModeSkill(governing, lastSpecial[kLuck], player->GetLevel(), Fo4Tier(*player, slot), state.allocated[slot]);
-                player->SetBaseActorValue(*value, Running() ? learned : Resting() ? std::max(learned, derived) : derived);
                 // Books and ModPCSkill are permanent modifiers; the skill as a whole stops at 100.
-                if (const float over = Permanent(*player, value) - kMaxSkill; over > 0.0F)
-                    player->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, *value, -over);
+                lastBonus[slot] = PermanentBonus(*player, *value);
+                player->SetBaseActorValue(*value, CappedBase(Running() ? learned : Resting() ? std::max(learned, derived) : derived, lastBonus[slot]));
             }
             legacyperks::Update();
         }
@@ -423,13 +429,15 @@ namespace b21lotw::skills
             out->name = names[slot].c_str();
             out->description = descriptions[slot].c_str();
             out->value = player->GetActorValue(*values[slot]);
-            out->base = player->GetBaseActorValue(*values[slot]);
+            out->base = Permanent(*player, values[slot]);
             if (!Running()) {
                 const auto special = SpecialValues();
                 const auto base = [&](std::size_t i) { return special[i] ? player->GetBaseActorValue(*special[i]) : 0.0F; };
-                const float learned = BaseSkill(base(kGoverning[slot]), base(kLuck), Tagged(slot), state.allocated[slot]);
-                out->value = std::min(kMaxSkill, out->value + learned - out->base);
-                out->base = learned;
+                const float learned = InitialSkill(base(kGoverning[slot]), base(kLuck), Tagged(slot)) + state.allocated[slot];
+                const float bonus = PermanentBonus(*player, *values[slot]);
+                const float permanent = CappedBase(learned, bonus) + bonus;
+                out->value = std::min(kMaxSkill, out->value + permanent - out->base);
+                out->base = permanent;
             }
             out->tagged = Tagged(slot) ? 1 : 0;
             out->used = Used(static_cast<Ruleset>(ApiViewRuleset()), slot) ? 1 : 0;
@@ -447,22 +455,26 @@ namespace b21lotw::skills
             return 1;
         }
         // Polled every frame by the UI: also where a SPECIAL change (implants, perks, scripts) reaches the skills.
+        // A perk or bobblehead gained or lost moves what the cap leaves for the base.
         std::uint64_t ApiSequence()
         {
             const std::scoped_lock guard(lock);
             if (auto* player = Player(); player && state.ruleset != Ruleset::kNone) {
                 const auto special = SpecialValues();
-                for (std::size_t i = 0; i < special.size(); ++i) {
-                    if (special[i] && player->GetBaseActorValue(*special[i]) != lastSpecial[i]) {
-                        // The UI may poll off the main thread: the rewrite runs there.
-                        lastSpecial[i] = player->GetBaseActorValue(*special[i]);
-                        if (const auto* tasks = F4SE::GetTaskInterface()) tasks->AddTask([] {
-                            const std::scoped_lock inner(lock);
-                            WriteBases();
-                        });
-                        break;
-                    }
-                }
+                bool changed = false;
+                const auto moved = [&](float& last, float now) {
+                    if (now != last) changed = true;
+                    last = now;
+                };
+                for (std::size_t i = 0; i < special.size(); ++i)
+                    if (special[i]) moved(lastSpecial[i], player->GetBaseActorValue(*special[i]));
+                for (std::size_t slot = 0; slot < kSkillCount; ++slot)
+                    if (values[slot]) moved(lastBonus[slot], PermanentBonus(*player, *values[slot]));
+                // The UI may poll off the main thread: the rewrite runs there.
+                if (const auto* tasks = changed ? F4SE::GetTaskInterface() : nullptr) tasks->AddTask([] {
+                    const std::scoped_lock inner(lock);
+                    WriteBases();
+                });
             }
             return state.sequence;
         }
